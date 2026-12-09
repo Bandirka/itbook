@@ -1,3 +1,4 @@
+import { unlink } from 'node:fs/promises';
 import { AppError } from '../../shared/errors.js';
 import { fail, asText, asInt } from '../../shared/validate.js';
 import * as repo from './repo.js';
@@ -45,16 +46,16 @@ export async function remove(id) {
   return repo.setActive(id, false);
 }
 
-// ═══════════════════════════════════════════════════════════════════
-// TODO(день 2): ЗАГРУЗКА ФОТО (модификация модуля - ПК 5.3)
-// Роут и repo.updatePhoto уже готовы. multer настраиваешь в
-// shared/middleware/upload.js (см. TODO там). Шаги здесь:
-//   1. await getById(id) - комната существует и активна (иначе 404).
-//   2. if (!file) fail('Файл не передан (поле photo)') -> 400.
-//   3. const photoUrl = `/uploads/${file.filename}`;
-//   4. await repo.updatePhoto(id, photoUrl);
-//   5. return { photoUrl };
-// ═══════════════════════════════════════════════════════════════════
 export async function addPhoto(id, file) {
-  throw new AppError(501, 'NOT_IMPLEMENTED', 'Загрузка фото не реализована (день 2)');
+  try {
+    await getById(id);
+    if (!file) fail('Файл не передан (поле photo)');
+
+    const photoUrl = `/uploads/${file.filename}`;
+    await repo.updatePhoto(id, photoUrl);
+    return { photoUrl };
+  } catch (error) {
+    if (file) await unlink(file.path).catch((cleanupError) => console.error(cleanupError));
+    throw error;
+  }
 }
