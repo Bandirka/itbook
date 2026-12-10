@@ -1,0 +1,38 @@
+Table users {
+  id int [pk, increment]
+  email text [not null, unique]
+  password_hash text [not null]
+  name text [not null]
+  role text [not null, default: 'user']
+  created_at timestamptz [not null, default: `now()`]
+}
+
+Table rooms {
+  id int [pk, increment]
+  name text [not null, unique]
+  capacity int [not null]
+  floor int [not null, default: 1]
+  description text [not null, default: '']
+  photo_path text
+  is_active bool [not null, default: true]
+  created_at timestamptz [not null, default: `now()`]
+}
+
+Table bookings {
+  id int [pk, increment]
+  user_id int [not null]
+  room_id int [not null]
+  booking_date date [not null]
+  slot smallint [not null]
+  status text [not null, default: 'active']
+  purpose text [not null, default: '']
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (room_id, booking_date, slot) [name: 'uq_active_slot', note: 'Partial UNIQUE index in PostgreSQL. WHERE status = active.']
+    user_id [name: 'idx_bookings_user']
+  }
+}
+
+Ref: bookings.user_id > users.id
+Ref: bookings.room_id > rooms.id
