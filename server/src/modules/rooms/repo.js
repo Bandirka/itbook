@@ -3,19 +3,29 @@ import { query } from '../../shared/db.js';
 const FIELDS = `id, name, capacity, floor, description,
   photo_path AS "photoUrl", is_active AS "isActive", created_at AS "createdAt"`;
 
-// ═══════════════════════════════════════════════════════════════════
-// TODO(день 5): ПОИСК И ФИЛЬТРЫ
-// Сделай findAll({ q, capacity, floor }) - все параметры опциональны:
-//   q        -> name ILIKE '%'||$n||'%' OR description ILIKE ... (регистронезависимо)
-//   capacity -> capacity >= $n
-//   floor    -> floor = $n
-// Условия собирай в массив conditions, значения - в массив params,
-// нумерацию $n строй по индексу: `capacity >= $${params.length}`.
-// is_active = true - ВСЕГДА. Только параметризованные запросы:
-// конкатенация значений в SQL = инъекция (проверит тест stage4).
-// ═══════════════════════════════════════════════════════════════════
-export async function findAll(/* filters */) {
-  const { rows } = await query(`SELECT ${FIELDS} FROM rooms WHERE is_active = true ORDER BY id`);
+export async function findAll({ q, capacity, floor } = {}) {
+  const conditions = ['is_active = true'];
+  const params = [];
+
+  if (q) {
+    const pattern = q.replace(/[\\%_]/g, (character) => '\\' + character);
+    params.push(`%${pattern}%`);
+    const value = `$${params.length}`;
+    conditions.push(`(name ILIKE ${value} OR description ILIKE ${value})`);
+  }
+  if (capacity !== undefined) {
+    params.push(capacity);
+    conditions.push(`capacity >= $${params.length}`);
+  }
+  if (floor !== undefined) {
+    params.push(floor);
+    conditions.push(`floor = $${params.length}`);
+  }
+
+  const { rows } = await query(
+    `SELECT ${FIELDS} FROM rooms WHERE ${conditions.join(' AND ')} ORDER BY id`,
+    params
+  );
   return rows;
 }
 

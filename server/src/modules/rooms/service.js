@@ -3,14 +3,19 @@ import { AppError } from '../../shared/errors.js';
 import { fail, asText, asInt } from '../../shared/validate.js';
 import * as repo from './repo.js';
 
-// ═══════════════════════════════════════════════════════════════════
-// TODO(день 5): передай фильтры в repo.findAll({ q, capacity, floor }).
-// q - необязательная строка (trim, <=100 символов);
-// capacity и floor - если пришли, провалидируй asInt(..., { min: 0 }).
-// Невалидные числа -> 400 (проверит stage4: capacity=abc).
-// ═══════════════════════════════════════════════════════════════════
-export async function list(filters) {
-  return repo.findAll();
+function optionalFilterInteger(value, name) {
+  if (value === undefined) return undefined;
+  if (typeof value !== 'string' || !/^\d+$/.test(value.trim())) {
+    fail(`Поле "${name}" должно быть целым неотрицательным числом`);
+  }
+  return asInt(value, name, { min: 0, max: 2147483647 });
+}
+
+export async function list(filters = {}) {
+  const q = filters.q === undefined ? undefined : asText(filters.q, 'q', { min: 0, max: 100 });
+  const capacity = optionalFilterInteger(filters.capacity, 'capacity');
+  const floor = optionalFilterInteger(filters.floor, 'floor');
+  return repo.findAll({ q, capacity, floor });
 }
 
 export async function getById(id) {
