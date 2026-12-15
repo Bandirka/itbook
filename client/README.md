@@ -3,10 +3,15 @@
 Vite + React + Zustand + react-router. Скелет НАМЕРЕННО без стилей:
 дизайн-концепция, CSS и графика - твоя работа недели 2.
 
-## Запуск
+## Запуск в Docker
+
+Из корня проекта выполните `docker compose --profile frontend up -d --build`.
+Инструкция первого дня ПМ.08 — [CLIENT_START.md](../docs/CLIENT_START.md).
+
+## Запуск Vite на хосте
 Сервер должен быть поднят (`docker compose up -d` в корне репозитория).
-npm install
-npm run dev          # http://localhost:5173, /api и /uploads проксируются на :3000
+npm ci
+npm run dev          # http://localhost:5173, /api и /uploads проксируются на :3001
 
 ## Структура
 - src/api/client.js - обёртка fetch, ошибки сервера -> ApiError

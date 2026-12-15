@@ -33,6 +33,16 @@ services:
       - uploads:/app/uploads
     command: sh -c "npm run migrate && npm run seed && npm run dev"
 
+  client:
+    profiles: [frontend]
+    build: ./client
+    depends_on:
+      - server
+    environment:
+      ITBOOK_API_TARGET: http://server:3000
+    ports:
+      - "127.0.0.1:5173:5173"
+
 volumes:
   pgdata:
   uploads:
