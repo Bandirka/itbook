@@ -1,3 +1,4 @@
+import hero from '../assets/hero.png';
 import { useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../store/auth.js';
@@ -25,22 +26,27 @@ export function LoginPage() {
 
   return (
     <main className="login">
-      <h1 className="login__title">ITBook</h1>
-      <form className="login__form" onSubmit={onSubmit}>
-        <label>
-          Email
-          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
-        </label>
-        <label>
-          Пароль
-          <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
-        </label>
-        {error && <p className="login__error" role="alert">{error}</p>}
-        <button type="submit">Войти</button>
-      </form>
-      <p className="login__hint">
-        Демо-учётки: admin@ithub.local / admin123 | user@ithub.local / user123
-      </p>
+      <div className="login__panel">
+        <div>
+          <h1 className="login__title">ITBook</h1>
+          <form className="login__form" onSubmit={onSubmit}>
+            <label>
+              Email
+              <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+            </label>
+            <label>
+              Пароль
+              <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+            </label>
+            {error && <p className="login__error" role="alert">{error}</p>}
+            <button type="submit">Войти</button>
+          </form>
+          <p className="login__hint">
+            Демо-учётки: admin@ithub.local / admin123 | user@ithub.local / user123
+          </p>
+        </div>
+        <img className="login__art" src={hero} alt="" />
+      </div>
     </main>
   );
 }

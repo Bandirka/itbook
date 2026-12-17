@@ -1,4 +1,112 @@
-/* ITBook: скелет НАМЕРЕННО без стилей.
-   Вся дизайн-концепция, CSS и состояния оформления - работа недели 2
-   (ПМ.08, ПК 8.1/8.3, дни 3-4). Семантические className в разметке -
-   крючки для твоих стилей. */
+:root {
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  color: #18253b;
+  background: #f3f5fa;
+  font-synthesis: none;
+  line-height: 1.5;
+  --surface: #fff;
+  --border: #dce2ee;
+  --muted: #526179;
+  --accent: #5040b5;
+  --nav: #18243c;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 280px; }
+h1, h2, p { margin-block: 0 1rem; }
+h1 { font-size: clamp(1.65rem, 3vw, 2.45rem); line-height: 1.15; letter-spacing: -.035em; }
+h2 { font-size: 1.2rem; }
+a { color: var(--accent); }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 3px solid #806de2;
+  outline-offset: 3px;
+}
+button, input, select { font: inherit; }
+button {
+  background: var(--accent);
+  border: 1px solid transparent;
+  border-radius: .65rem;
+  color: white;
+  padding: .55rem .9rem;
+  cursor: pointer;
+}
+button:hover:not(:disabled) { background: #3e3094; }
+button:disabled { opacity: .63; cursor: default; }
+input, select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: .55rem .65rem;
+  color: inherit;
+  background: var(--surface);
+  border: 1px solid #aeb9cd;
+  border-radius: .55rem;
+}
+label { display: grid; gap: .3rem; min-width: 0; }
+[role='alert'] { color: #9c2141; background: #fff0f3; padding: .65rem .85rem; border-radius: .55rem; }
+[role='status'] { color: #34516a; }
+.layout { min-height: 100vh; }
+.header {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  padding: .9rem clamp(1rem, 3vw, 2rem);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.header__title { font-weight: 750; margin-right: auto; }
+.header__user { color: var(--muted); overflow-wrap: anywhere; }
+.header__logout, .button--secondary { color: var(--accent); background: white; border-color: var(--border); }
+.header__logout:hover:not(:disabled), .button--secondary:hover:not(:disabled) { background: #efedff; }
+.layout__body { display: grid; grid-template-columns: 14rem minmax(0, 1fr); min-height: calc(100vh - 70px); }
+.sidebar { background: var(--nav); padding: 1.35rem 1rem; display: flex; flex-direction: column; gap: .4rem; }
+.sidebar a { padding: .6rem .8rem; color: #edf0ff; border-radius: .55rem; text-decoration: none; }
+.sidebar a:hover, .sidebar a[aria-current='page'] { background: #363667; }
+.content { min-width: 0; padding: clamp(1.1rem, 4vw, 3.25rem); }
+.content > section { max-width: 75rem; margin-inline: auto; }
+.rooms { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1rem; }
+.rooms__item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: .9rem;
+  padding: 1rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.rooms__item a { font-weight: 700; }
+.rooms__photo { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: .65rem; margin-bottom: .75rem; }
+.rooms__meta { color: var(--muted); margin: .25rem 0 0; }
+.rooms__description { margin: .55rem 0 0; }
+.room-filters { display: grid; grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr)); align-items: end; gap: .7rem; }
+.room-filters__actions { display: flex; flex-wrap: wrap; gap: .6rem; grid-column: 1 / -1; }
+.table-scroll { overflow-x: auto; margin-block: 1rem; border: 1px solid var(--border); border-radius: .8rem; }
+table { border-collapse: collapse; width: 100%; background: var(--surface); }
+th, td { padding: .65rem .75rem; text-align: left; vertical-align: middle; border-bottom: 1px solid var(--border); }
+th { background: #e9edf7; white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+.slots__row--busy td { background: #f9f2f4; }
+.slots__row--mine td { background: #eeeaff; }
+.slots__row--past td { color: var(--muted); background: #f1f3f8; }
+.slots__status { font-weight: 650; }
+.date-field { max-width: 13rem; }
+.login {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  background: radial-gradient(ellipse at 70% 40%, #32265f, #151e33 65%);
+}
+.login__panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, .8fr);
+  align-items: center;
+  gap: clamp(1rem, 5vw, 4rem);
+  width: min(100%, 52rem);
+  background: white;
+  padding: clamp(1.3rem, 5vw, 3.25rem);
+  border-radius: 1.25rem;
+  box-shadow: 0 1.5rem 5rem #0a132c70;
+}
+.login__form { display: grid; gap: .85rem; }
+.login__title { margin-bottom: .35rem; }
+.login__hint { color: var(--muted); font-size: .85rem; margin: 1rem 0 0; overflow-wrap: anywhere; }
+.login__art { width: 100%; height: auto; padding: 1rem; border-radius: 1rem; background: #252040; }
