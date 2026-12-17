@@ -79,25 +79,27 @@ export function AdminRoomsPage() {
           onChange={(e) => setForm({ ...form, description: e.target.value })} />
         <button type="submit">Создать</button>
       </form>
-      <table className="admin-rooms">
-        <thead>
-          <tr><th>Название</th><th>Мест</th><th>Этаж</th><th>Фото</th><th></th></tr>
-        </thead>
-        <tbody>
-          {rooms.map((room) => (
-            <tr key={room.id}>
-              <td>{room.name}</td>
-              <td>{room.capacity}</td>
-              <td>{room.floor}</td>
-              <td>
-                <input type="file" accept="image/jpeg,image/png,image/webp"
-                  onChange={(e) => uploadPhoto(room.id, e.target.files[0])} />
-              </td>
-              <td><button onClick={() => removeRoom(room.id)}>Удалить</button></td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <div className="table-scroll">
+  <table className="admin-rooms">
+          <thead>
+            <tr><th>Название</th><th>Мест</th><th>Этаж</th><th>Фото</th><th></th></tr>
+          </thead>
+          <tbody>
+            {rooms.map((room) => (
+              <tr key={room.id}>
+                <td>{room.name}</td>
+                <td>{room.capacity}</td>
+                <td>{room.floor}</td>
+                <td>
+                  <input type="file" accept="image/jpeg,image/png,image/webp"
+                    onChange={(e) => uploadPhoto(room.id, e.target.files[0])} />
+                </td>
+                <td><button onClick={() => removeRoom(room.id)}>Удалить</button></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </section>
   );
 }

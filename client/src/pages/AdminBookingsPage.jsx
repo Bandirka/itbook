@@ -38,23 +38,25 @@ export function AdminBookingsPage() {
       <label>Комната id <input type="number" min="1" value={roomId}
         onChange={(e) => setRoomId(e.target.value)} /></label>
       {error && <p role="alert">{error}</p>}
-      <table className="admin-bookings">
-        <thead>
-          <tr><th>Дата</th><th>Слот</th><th>Комната</th><th>Пользователь</th><th>Статус</th><th></th></tr>
-        </thead>
-        <tbody>
-          {bookings.map((b) => (
-            <tr key={b.id}>
-              <td>{b.date}</td>
-              <td>{b.slot}:00</td>
-              <td>{b.roomName}</td>
-              <td>{b.userName}</td>
-              <td>{b.status}</td>
-              <td>{b.status === 'active' && <button onClick={() => cancel(b.id)}>Отменить</button>}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <div className="table-scroll">
+  <table className="admin-bookings">
+          <thead>
+            <tr><th>Дата</th><th>Слот</th><th>Комната</th><th>Пользователь</th><th>Статус</th><th></th></tr>
+          </thead>
+          <tbody>
+            {bookings.map((b) => (
+              <tr key={b.id}>
+                <td>{b.date}</td>
+                <td>{b.slot}:00</td>
+                <td>{b.roomName}</td>
+                <td>{b.userName}</td>
+                <td>{b.status}</td>
+                <td>{b.status === 'active' && <button onClick={() => cancel(b.id)}>Отменить</button>}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </section>
   );
 }

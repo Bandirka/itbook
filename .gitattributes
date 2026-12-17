@@ -1,1 +1,2 @@
 scripts/provision.sh text eol=lf
+scripts/check-client.sh text eol=lf

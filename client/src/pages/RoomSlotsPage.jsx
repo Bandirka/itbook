@@ -14,8 +14,9 @@ export function RoomSlotsPage() {
 }
 
 function RoomSchedule({ id }) {
-  const [date, setDate] = useState(localDate);
-  const lastDay = new Date();
+  const [today] = useState(() => new Date());
+  const [date, setDate] = useState(() => localDate(today));
+  const lastDay = new Date(today);
   lastDay.setDate(lastDay.getDate() + 14);
 
   return (
@@ -24,7 +25,7 @@ function RoomSchedule({ id }) {
       <h1>Слоты комнаты</h1>
       <label className="date-field">
         Дата
-        <input type="date" value={date} min={localDate()} max={localDate(lastDay)}
+        <input type="date" value={date} min={localDate(today)} max={localDate(lastDay)}
           onChange={(event) => setDate(event.target.value)} />
       </label>
       {date ? <SlotTable key={date} id={id} date={date} /> : <p>Выберите дату.</p>}
@@ -43,7 +44,7 @@ function SlotTable({ id, date }) {
     let current = true;
     const search = new URLSearchParams({ date });
     api(`/api/rooms/${id}/slots?${search}`, { token })
-      .then((slots) => { if (current) setResult({ slots, revision }); })
+      .then((slots) => { if (current) setResult({ slots, revision, loadedAt: new Date() }); })
       .catch((error) => { if (current) setResult({ error: error.message, revision }); });
     return () => { current = false; };
   }, [id, date, token, revision]);
@@ -79,7 +80,7 @@ function SlotTable({ id, date }) {
               <thead><tr><th>Слот</th><th>Время</th><th>Статус</th><th>Действие</th></tr></thead>
               <tbody>
                 {result.slots.map((slot) => {
-                  const past = date === localDate() && slot.slot <= new Date().getHours();
+                  const past = date === localDate(result.loadedAt) && slot.slot <= result.loadedAt.getHours();
                   const state = slot.isMine ? 'mine' : slot.status === 'busy' ? 'busy' : past ? 'past' : 'free';
                   const label = { mine: 'Моя бронь', busy: 'Занят', past: 'Время прошло', free: 'Свободен' }[state];
                   return (
