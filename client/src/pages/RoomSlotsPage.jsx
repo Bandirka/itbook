@@ -1,73 +1,103 @@
-import { useCallback, useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
 import { api } from '../api/client.js';
 import { useAuth } from '../store/auth.js';
 
-const todayStr = () => {
-  const d = new Date();
-  const p = (n) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
-};
+function localDate(date = new Date()) {
+  const pad = (part) => String(part).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
 
 export function RoomSlotsPage() {
   const { id } = useParams();
-  const token = useAuth((s) => s.token);
-  const [date, setDate] = useState(todayStr());
-  const [slots, setSlots] = useState([]);
-  const [message, setMessage] = useState('');
-  const [error, setError] = useState('');
+  return <RoomSchedule key={id} id={id} />;
+}
 
-  const load = useCallback(() => {
-    setError('');
-    api(`/api/rooms/${id}/slots?date=${date}`, { token })
-      .then(setSlots)
-      .catch((e) => setError(e.message));
-  }, [id, date, token]);
+function RoomSchedule({ id }) {
+  const [date, setDate] = useState(localDate);
+  const lastDay = new Date();
+  lastDay.setDate(lastDay.getDate() + 14);
 
-  useEffect(() => { load(); }, [load]);
+  return (
+    <section>
+      <Link to="/">← К аудиториям</Link>
+      <h1>Слоты комнаты</h1>
+      <label className="date-field">
+        Дата
+        <input type="date" value={date} min={localDate()} max={localDate(lastDay)}
+          onChange={(event) => setDate(event.target.value)} />
+      </label>
+      {date ? <SlotTable key={date} id={id} date={date} /> : <p>Выберите дату.</p>}
+    </section>
+  );
+}
+
+function SlotTable({ id, date }) {
+  const token = useAuth((state) => state.token);
+  const [result, setResult] = useState(null);
+  const [revision, setRevision] = useState(0);
+  const [pending, setPending] = useState(null);
+  const [feedback, setFeedback] = useState(null);
+
+  useEffect(() => {
+    let current = true;
+    const search = new URLSearchParams({ date });
+    api(`/api/rooms/${id}/slots?${search}`, { token })
+      .then((slots) => { if (current) setResult({ slots, revision }); })
+      .catch((error) => { if (current) setResult({ error: error.message, revision }); });
+    return () => { current = false; };
+  }, [id, date, token, revision]);
 
   async function book(slot) {
-    setMessage('');
-    setError('');
+    setPending(slot);
+    setFeedback(null);
     try {
-      await api('/api/bookings', {
-        method: 'POST',
-        token,
-        body: { roomId: Number(id), date, slot },
-      });
-      setMessage(`Слот ${slot} забронирован`);
-      load();
-    } catch (e) {
-      setError(e.message);
+      await api('/api/bookings', { method: 'POST', token, body: { roomId: Number(id), date, slot } });
+      setFeedback({ message: 'Бронь создана' });
+      setRevision((value) => value + 1);
+    } catch (error) {
+      setFeedback({ error: error.message });
+      if (error.status === 409) setRevision((value) => value + 1);
+    } finally {
+      setPending(null);
     }
   }
 
   return (
-    <section>
-      <h1>Слоты комнаты</h1>
-      <label>
-        Дата
-        <input type="date" value={date} min={todayStr()} onChange={(e) => setDate(e.target.value)} />
-      </label>
-      {error && <p role="alert">{error}</p>}
-      {message && <p role="status">{message}</p>}
-      <table className="slots">
-        <thead>
-          <tr><th>Слот</th><th>Время</th><th>Статус</th><th></th></tr>
-        </thead>
-        <tbody>
-          {slots.map((s) => (
-            <tr key={s.slot} className={s.status === 'busy' ? 'slots__row--busy' : 'slots__row--free'}>
-              <td>{s.slot}</td>
-              <td>{s.label}</td>
-              <td>{s.status === 'busy' ? (s.isMine ? 'занят (моя)' : 'занят') : 'свободен'}</td>
-              <td>{s.status === 'free' && <button onClick={() => book(s.slot)}>Забронировать</button>}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      {/* TODO(нед 2, дни 3-4): стилизация сетки, состояния загрузки/ошибки,
-          подсветка "моих" слотов; день 5 - сценарии (обновление, анимации) */}
-    </section>
+    <>
+      {feedback?.message && <p role="status">{feedback.message}</p>}
+      {feedback?.error && <p role="alert">{feedback.error}</p>}
+      {result?.revision !== revision ? <p role="status">Загружаем слоты…</p> :
+        result.error ? (
+          <div>
+            <p role="alert">{result.error}</p>
+            <button type="button" onClick={() => setRevision((value) => value + 1)}>Повторить</button>
+          </div>
+        ) : (
+          <div className="table-scroll">
+            <table className="slots">
+              <thead><tr><th>Слот</th><th>Время</th><th>Статус</th><th>Действие</th></tr></thead>
+              <tbody>
+                {result.slots.map((slot) => {
+                  const past = date === localDate() && slot.slot <= new Date().getHours();
+                  const state = slot.isMine ? 'mine' : slot.status === 'busy' ? 'busy' : past ? 'past' : 'free';
+                  const label = { mine: 'Моя бронь', busy: 'Занят', past: 'Время прошло', free: 'Свободен' }[state];
+                  return (
+                    <tr key={slot.slot} className={`slots__row--${state}`}>
+                      <td>{slot.slot}</td><td>{slot.label}</td><td className="slots__status">{label}</td>
+                      <td>{state === 'free' && (
+                        <button type="button" disabled={pending !== null} onClick={() => book(slot.slot)}
+                          aria-label={`Забронировать ${slot.label}`}>
+                          {pending === slot.slot ? 'Сохраняем…' : 'Забронировать'}
+                        </button>
+                      )}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+    </>
   );
 }

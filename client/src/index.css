@@ -110,3 +110,20 @@ tr:last-child td { border-bottom: 0; }
 .login__title { margin-bottom: .35rem; }
 .login__hint { color: var(--muted); font-size: .85rem; margin: 1rem 0 0; overflow-wrap: anywhere; }
 .login__art { width: 100%; height: auto; padding: 1rem; border-radius: 1rem; background: #252040; }
+
+@media (max-width: 760px) {
+  .layout__body { grid-template-columns: minmax(0, 1fr); }
+  .sidebar { flex-direction: row; flex-wrap: wrap; padding: .5rem .75rem; }
+  .sidebar a { padding: .45rem .6rem; }
+  .header { flex-wrap: wrap; gap: .55rem; }
+  .header__title { flex-basis: 100%; }
+  .header__user { flex: 1; }
+  .login__panel { grid-template-columns: 1fr; max-width: 27rem; }
+  .login__art { display: none; }
+  th, td { padding: .45rem .55rem; }
+}
+@media (max-width: 520px) {
+  .room-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .room-filters__search { grid-column: 1 / -1; }
+  .slots th:first-child, .slots td:first-child { display: none; }
+}
